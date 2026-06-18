@@ -1,0 +1,17 @@
+# Railway 배포 설정
+# 서비스를 두 개 생성하고 각각 아래 설정을 적용합니다.
+#
+# [Service 1] backend
+#   - Dockerfile path : Dockerfile.backend
+#   - Root directory  : / (repo root)
+#
+# [Service 2] frontend
+#   - Dockerfile path : frontend/Dockerfile
+#   - Root directory  : /frontend
+#
+# [Service 3] PostgreSQL
+#   - Railway 대시보드에서 "Add Service → Database → PostgreSQL" 추가
+#   - DATABASE_URL 이 backend 서비스에 자동 주입됨
+
+[build]
+builder = "dockerfile"

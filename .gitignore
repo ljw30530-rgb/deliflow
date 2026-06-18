@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 환경변수 — 절대 커밋하지 않음
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# DB / 업로드
+uploads/
+*.db
+
+# Next.js
+frontend/.next/
+frontend/node_modules/
+frontend/out/
+
+# Alembic 자동 생성 (버전 파일은 포함)
+backend/alembic/versions/__pycache__/
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/

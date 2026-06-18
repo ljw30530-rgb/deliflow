@@ -1,0 +1,75 @@
+const BASE = '/api/v1'
+
+function getToken() {
+  if (typeof window === 'undefined') return null
+  return localStorage.getItem('token')
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getToken()
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init?.headers,
+    },
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new Error(err.detail || '요청 실패')
+  }
+  const json = await res.json()
+  return json.data
+}
+
+export const api = {
+  auth: {
+    login: (email: string, password: string) =>
+      request<{ access_token: string }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      }),
+    me: () => request<{ id: string; name: string; email: string; company_id: string }>('/auth/me'),
+  },
+
+  dispatch: {
+    list: (date?: string) =>
+      request<any[]>(`/dispatch${date ? `?dispatch_date=${date}` : ''}`),
+    get: (id: string) => request<any>(`/dispatch/${id}`),
+    generate: (body: any) =>
+      request<any[]>('/dispatch/generate', { method: 'POST', body: JSON.stringify(body) }),
+    select: (id: string) =>
+      request<any>(`/dispatch/${id}/select`, { method: 'POST' }),
+    send: (id: string) =>
+      request<any>(`/dispatch/${id}/send`, { method: 'POST' }),
+  },
+
+  waypoints: {
+    list: () => request<any[]>('/waypoints'),
+    create: (body: any) =>
+      request<any>('/waypoints', { method: 'POST', body: JSON.stringify(body) }),
+    uploadTemplate: () => fetch('/api/v1/waypoints/upload/template'),
+    upload: (file: File, overwrite = false) => {
+      const form = new FormData()
+      form.append('file', file)
+      return request<any>(`/waypoints/upload?overwrite_existing=${overwrite}`, {
+        method: 'POST',
+        body: form,
+        headers: {},
+      })
+    },
+  },
+
+  vehicles: {
+    list: () => request<any[]>('/vehicles'),
+    create: (body: any) =>
+      request<any>('/vehicles', { method: 'POST', body: JSON.stringify(body) }),
+  },
+
+  drivers: {
+    list: () => request<any[]>('/drivers'),
+    create: (body: any) =>
+      request<any>('/drivers', { method: 'POST', body: JSON.stringify(body) }),
+  },
+}

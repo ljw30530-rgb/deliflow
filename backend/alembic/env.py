@@ -13,8 +13,12 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # 모든 모델을 import해야 Alembic이 테이블을 감지함
-from app.database import Base  # noqa: E402
+from app.database import Base, _fix_url  # noqa: E402
 import app.models  # noqa: E402, F401
+from app.config import settings  # noqa: E402
+
+# Railway 환경: DATABASE_URL 환경변수를 alembic.ini 보다 우선 사용
+config.set_main_option("sqlalchemy.url", _fix_url(settings.DATABASE_URL))
 
 target_metadata = Base.metadata
 

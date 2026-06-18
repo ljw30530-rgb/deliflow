@@ -30,6 +30,17 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       }),
+    register: (body: {
+      company_name: string
+      business_number: string
+      admin_name: string
+      email: string
+      password: string
+    }) =>
+      request<{ access_token: string }>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
     me: () => request<{ id: string; name: string; email: string; company_id: string }>('/auth/me'),
   },
 

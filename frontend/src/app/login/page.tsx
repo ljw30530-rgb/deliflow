@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Truck, Eye, EyeOff } from 'lucide-react'
 import { api } from '@/lib/api'
 
@@ -94,7 +95,14 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-gray-400 mt-6">
+        <p className="text-center text-sm text-gray-400 mt-5">
+          계정이 없으신가요?{' '}
+          <Link href="/register" className="text-brand-500 font-semibold hover:underline">
+            회원가입
+          </Link>
+        </p>
+
+        <p className="text-center text-xs text-gray-400 mt-4">
           Team RouteOps · Deliflow v0.1
         </p>
       </div>

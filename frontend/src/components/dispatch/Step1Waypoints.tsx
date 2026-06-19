@@ -133,10 +133,24 @@ export default function Step1Waypoints({ date, selectedIds, onDateChange, onSele
       <div className="flex-1 overflow-y-auto space-y-2 pr-1 scrollbar-hide">
         {loading ? (
           <div className="flex items-center justify-center h-40 text-gray-400 text-sm">불러오는 중...</div>
-        ) : filtered.length === 0 ? (
+        ) : waypoints.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-40 text-gray-400 gap-2">
             <MapPin size={28} className="opacity-30" />
-            <p className="text-sm">배송지가 없습니다. 엑셀로 등록해주세요.</p>
+            <p className="text-sm">등록된 배송지가 없습니다.</p>
+            <div className="flex gap-3 mt-1">
+              <button onClick={() => fileRef.current?.click()}
+                className="text-xs text-brand-500 underline hover:text-brand-600">
+                엑셀 업로드
+              </button>
+              <a href="/waypoints" className="text-xs text-brand-500 underline hover:text-brand-600">
+                직접 등록하기
+              </a>
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-40 text-gray-400 gap-2">
+            <Search size={28} className="opacity-30" />
+            <p className="text-sm">"{search}"에 대한 검색 결과가 없습니다.</p>
           </div>
         ) : filtered.map(w => {
           const checked = selectedIds.includes(w.id)

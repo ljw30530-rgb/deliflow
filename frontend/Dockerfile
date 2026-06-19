@@ -6,7 +6,10 @@ RUN npm ci --prefer-offline
 
 COPY . .
 
-# standalone 빌드를 위해 NODE_ENV 명시
+# Next.js rewrites 목적지는 빌드 시점에 routes-manifest.json에 구워지므로
+# Railway 환경변수를 ARG로 받아 next build에 주입
+ARG API_URL=http://localhost:8000
+ENV API_URL=$API_URL
 ENV NODE_ENV=production
 
 RUN npm run build
@@ -20,5 +23,4 @@ ENV NODE_ENV=production
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 
-# Railway 가 PORT 와 API_URL 을 런타임 환경변수로 주입
 CMD ["node", "server.js"]

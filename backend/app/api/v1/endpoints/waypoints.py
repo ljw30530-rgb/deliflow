@@ -25,8 +25,8 @@ _MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 # ── 업로드 (/upload 경로는 /{waypoint_id} 보다 반드시 앞에 선언) ──────────
 
 @router.get("/upload/template")
-async def download_template(current_user: CurrentUser):
-    """배송지 업로드용 엑셀 템플릿 다운로드"""
+async def download_template():
+    """배송지 업로드용 엑셀 템플릿 다운로드 (인증 불필요 — 빈 양식)"""
     content = waypoint_upload.build_template()
     return Response(
         content=content,

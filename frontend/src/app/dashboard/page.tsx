@@ -58,8 +58,8 @@ function calcStats(deliveries: DeliveryItem[]): DashboardStats {
 
 export default function DashboardPage() {
   const router = useRouter()
-  const [deliveries, setDeliveries] = useState<DeliveryItem[]>(MOCK)
-  const [activeId, setActiveId] = useState<string>(MOCK[0].id)
+  const [deliveries, setDeliveries] = useState<DeliveryItem[]>([])
+  const [activeId, setActiveId] = useState<string>('')
   const [loading, setLoading] = useState(true)
 
   const loadData = useCallback(async () => {

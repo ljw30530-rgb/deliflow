@@ -1,14 +1,55 @@
 import uuid
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, UploadFile, status
+from fastapi.responses import Response
 from sqlalchemy import select
 
 from app.core.deps import CurrentUser, DBDep
 from app.models.driver import Driver
 from app.schemas.base import ApiResponse, ok
 from app.schemas.driver import DriverCreate, DriverResponse, DriverUpdate
+from app.services import driver_upload
 
 router = APIRouter(prefix="/drivers", tags=["drivers"])
+
+
+@router.get("/upload/template")
+async def download_template():
+    content = driver_upload.build_template()
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=deliflow_drivers_template.xlsx"},
+    )
+
+
+@router.post("/upload", response_model=ApiResponse[dict])
+async def upload_drivers(file: UploadFile, current_user: CurrentUser, db: DBDep):
+    content = await file.read()
+    try:
+        result = driver_upload.parse_file(file.filename or "", content)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+
+    if not result.parsed and result.errors:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": "파싱 가능한 행이 없습니다", "errors": result.errors},
+        )
+
+    created = 0
+    for d in result.parsed:
+        db.add(Driver(
+            company_id=current_user.company_id,
+            name=d.name,
+            phone=d.phone,
+            work_start=d.work_start,
+            work_end=d.work_end,
+        ))
+        created += 1
+
+    await db.commit()
+    return ok({"created": created, "errors": result.errors, "error_count": len(result.errors)})
 
 
 @router.get("", response_model=ApiResponse[list[DriverResponse]])

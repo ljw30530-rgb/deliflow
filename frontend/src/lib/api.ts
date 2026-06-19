@@ -81,11 +81,21 @@ export const api = {
     list: () => request<any[]>('/vehicles'),
     create: (body: any) =>
       request<any>('/vehicles', { method: 'POST', body: JSON.stringify(body) }),
+    upload: (file: File) => {
+      const form = new FormData()
+      form.append('file', file)
+      return request<any>('/vehicles/upload', { method: 'POST', body: form, headers: {} })
+    },
   },
 
   drivers: {
     list: () => request<any[]>('/drivers'),
     create: (body: any) =>
       request<any>('/drivers', { method: 'POST', body: JSON.stringify(body) }),
+    upload: (file: File) => {
+      const form = new FormData()
+      form.append('file', file)
+      return request<any>('/drivers/upload', { method: 'POST', body: form, headers: {} })
+    },
   },
 }

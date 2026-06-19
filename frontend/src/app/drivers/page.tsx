@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Plus, User, Phone, Clock, ToggleLeft, ToggleRight, Pencil } from 'lucide-react'
+import { useRef } from 'react'
+import { Plus, User, Phone, Clock, ToggleLeft, ToggleRight, Pencil, Upload } from 'lucide-react'
 import AdminHeader from '@/components/AdminHeader'
 import Modal from '@/components/Modal'
 import { api } from '@/lib/api'
@@ -21,6 +22,9 @@ export default function DriversPage() {
   const [form, setForm] = useState(EMPTY)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [uploadMsg, setUploadMsg] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!localStorage.getItem('token')) { router.push('/login'); return }
@@ -29,6 +33,17 @@ export default function DriversPage() {
 
   async function load() {
     try { setDrivers(await api.drivers.list()) } finally { setLoading(false) }
+  }
+
+  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; if (!file) return
+    setUploading(true); setUploadMsg('')
+    try {
+      const res = await api.drivers.upload(file)
+      setUploadMsg(`✓ ${res.created}건 등록${res.error_count ? ` (오류 ${res.error_count}건)` : ''}`)
+      await load()
+    } catch (err: any) { setUploadMsg(`오류: ${err.message}`) }
+    finally { setUploading(false); e.target.value = '' }
   }
 
   function openAdd() { setForm(EMPTY); setError(''); setModal('add') }
@@ -72,10 +87,24 @@ export default function DriversPage() {
             <h1 className="text-2xl font-black text-gray-800">기사 관리</h1>
             <p className="text-sm text-gray-400 mt-0.5">총 {drivers.length}명</p>
           </div>
-          <button onClick={openAdd}
-            className="flex items-center gap-2 h-10 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold transition-colors">
-            <Plus size={16} /> 기사 등록
-          </button>
+          <div className="flex items-center gap-2">
+            {uploadMsg && (
+              <span className={`text-xs font-medium px-3 py-1.5 rounded-lg ${uploadMsg.startsWith('✓') ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'}`}>
+                {uploadMsg}
+              </span>
+            )}
+            <a href="/api/v1/drivers/upload/template" download
+              className="text-xs text-gray-400 underline hover:text-brand-500">템플릿 다운로드</a>
+            <button onClick={() => fileRef.current?.click()} disabled={uploading}
+              className="flex items-center gap-2 h-10 px-4 rounded-xl border border-dashed border-brand-400 text-brand-500 text-sm font-semibold hover:bg-brand-50 transition-colors disabled:opacity-50">
+              <Upload size={15} />{uploading ? '업로드 중...' : '엑셀 업로드'}
+            </button>
+            <input ref={fileRef} type="file" accept=".xlsx,.csv" onChange={handleUpload} className="hidden" />
+            <button onClick={openAdd}
+              className="flex items-center gap-2 h-10 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold transition-colors">
+              <Plus size={16} /> 기사 등록
+            </button>
+          </div>
         </div>
 
         {loading ? (

@@ -1,14 +1,57 @@
 import uuid
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, UploadFile, status
+from fastapi.responses import Response
 from sqlalchemy import select
 
 from app.core.deps import CurrentUser, DBDep
 from app.models.vehicle import Vehicle
 from app.schemas.base import ApiResponse, ok
 from app.schemas.vehicle import VehicleCreate, VehicleResponse, VehicleUpdate
+from app.services import vehicle_upload
 
 router = APIRouter(prefix="/vehicles", tags=["vehicles"])
+
+
+@router.get("/upload/template")
+async def download_template():
+    content = vehicle_upload.build_template()
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=deliflow_vehicles_template.xlsx"},
+    )
+
+
+@router.post("/upload", response_model=ApiResponse[dict])
+async def upload_vehicles(file: UploadFile, current_user: CurrentUser, db: DBDep):
+    content = await file.read()
+    try:
+        result = vehicle_upload.parse_file(file.filename or "", content)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+
+    if not result.parsed and result.errors:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"message": "파싱 가능한 행이 없습니다", "errors": result.errors},
+        )
+
+    created = 0
+    for v in result.parsed:
+        db.add(Vehicle(
+            company_id=current_user.company_id,
+            name=v.name,
+            license_plate=v.license_plate,
+            capacity_kg=v.capacity_kg,
+            is_refrigerated=v.is_refrigerated,
+            available_from=v.available_from,
+            available_until=v.available_until,
+        ))
+        created += 1
+
+    await db.commit()
+    return ok({"created": created, "errors": result.errors, "error_count": len(result.errors)})
 
 
 @router.get("", response_model=ApiResponse[list[VehicleResponse]])

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useRef } from 'react'
-import { Plus, Truck, Thermometer, Clock, ToggleLeft, ToggleRight, Pencil, Upload } from 'lucide-react'
+import { Plus, Truck, Thermometer, Clock, ToggleLeft, ToggleRight, Pencil, Upload, MoreHorizontal, Trash2 } from 'lucide-react'
 import AdminHeader from '@/components/AdminHeader'
 import Modal from '@/components/Modal'
 import { api } from '@/lib/api'
@@ -25,6 +25,7 @@ export default function VehiclesPage() {
   const [error, setError] = useState('')
   const [uploading, setUploading] = useState(false)
   const [uploadMsg, setUploadMsg] = useState('')
+  const [openMenu, setOpenMenu] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -37,6 +38,13 @@ export default function VehiclesPage() {
       const data = await api.vehicles.list()
       setVehicles(data)
     } finally { setLoading(false) }
+  }
+
+  async function handleDelete(v: Vehicle) {
+    if (!confirm(`"${v.name}" 차량을 삭제하시겠습니까?`)) return
+    await api.vehicles.delete(v.id)
+    setOpenMenu(null)
+    await load()
   }
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -122,7 +130,7 @@ export default function VehiclesPage() {
             <p>등록된 차량이 없습니다</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" onClick={() => setOpenMenu(null)}>
             {vehicles.map(v => (
               <div key={v.id} className={`bg-white rounded-2xl border p-5 transition-all ${v.is_active ? 'border-gray-100' : 'border-gray-100 opacity-50'}`}>
                 <div className="flex items-start justify-between mb-3">
@@ -156,10 +164,25 @@ export default function VehiclesPage() {
                   </div>
                 </div>
 
-                <button onClick={() => openEdit(v)}
-                  className="w-full h-9 rounded-xl border border-gray-200 text-sm text-gray-500 hover:border-brand-300 hover:text-brand-600 font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                  <Pencil size={13} /> 수정
-                </button>
+                <div className="relative" onClick={e => e.stopPropagation()}>
+                  <button
+                    onClick={() => setOpenMenu(openMenu === v.id ? null : v.id)}
+                    className="w-full h-9 rounded-xl border border-gray-200 text-sm text-gray-400 hover:border-gray-300 hover:text-gray-600 flex items-center justify-center transition-colors">
+                    <MoreHorizontal size={16} />
+                  </button>
+                  {openMenu === v.id && (
+                    <div className="absolute bottom-full left-0 right-0 mb-1 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-10">
+                      <button onClick={() => { openEdit(v); setOpenMenu(null) }}
+                        className="w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                        <Pencil size={13} /> 수정
+                      </button>
+                      <button onClick={() => handleDelete(v)}
+                        className="w-full px-4 py-2 text-sm text-left text-red-500 hover:bg-red-50 flex items-center gap-2">
+                        <Trash2 size={13} /> 삭제
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>

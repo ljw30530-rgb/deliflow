@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Plus, MapPin, Clock, Thermometer, Upload, Search, Pencil, ToggleRight, ToggleLeft, ClipboardCheck, RotateCcw, Crosshair } from 'lucide-react'
+import { Plus, MapPin, Clock, Thermometer, Upload, Search, Pencil, ToggleRight, ToggleLeft, ClipboardCheck, RotateCcw, Crosshair, MoreHorizontal, Trash2 } from 'lucide-react'
 import AdminHeader from '@/components/AdminHeader'
 import Modal from '@/components/Modal'
 import { api } from '@/lib/api'
@@ -38,6 +38,7 @@ export default function WaypointsPage() {
   const [uploadMsg, setUploadMsg] = useState('')
   const [geocoding, setGeocoding] = useState(false)
   const [geocodeMsg, setGeocodeMsg] = useState('')
+  const [openMenu, setOpenMenu] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -131,6 +132,13 @@ export default function WaypointsPage() {
     finally { setGeocoding(false) }
   }
 
+  async function handleDelete(w: Waypoint) {
+    if (!confirm(`"${w.name}" 배송지를 삭제하시겠습니까?`)) return
+    await api.waypoints.delete(w.id)
+    setOpenMenu(null)
+    await load()
+  }
+
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]; if (!file) return
     setUploading(true); setUploadMsg('')
@@ -198,14 +206,16 @@ export default function WaypointsPage() {
             <p>{search ? '검색 결과가 없습니다' : '등록된 배송지가 없습니다'}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" onClick={() => setOpenMenu(null)}>
             {filtered.map(w => (
               <div key={w.id} className={`bg-white rounded-2xl border p-5 transition-all ${w.is_active ? 'border-gray-100' : 'border-gray-100 opacity-50'}`}>
                 <div className="flex items-start justify-between mb-2">
                   <p className="font-bold text-gray-800 text-[15px] leading-snug flex-1 pr-2">{w.name}</p>
-                  <button onClick={() => toggleActive(w)} className="shrink-0">
-                    {w.is_active ? <ToggleRight size={22} className="text-brand-500" /> : <ToggleLeft size={22} className="text-gray-300" />}
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button onClick={() => toggleActive(w)}>
+                      {w.is_active ? <ToggleRight size={22} className="text-brand-500" /> : <ToggleLeft size={22} className="text-gray-300" />}
+                    </button>
+                  </div>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
                   <MapPin size={11} /><span className="truncate">{w.address}</span>
@@ -232,10 +242,25 @@ export default function WaypointsPage() {
                     </span>
                   )}
                 </div>
-                <button onClick={() => openEdit(w)}
-                  className="w-full h-9 rounded-xl border border-gray-200 text-sm text-gray-500 hover:border-brand-300 hover:text-brand-600 font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                  <Pencil size={13} /> 수정
-                </button>
+                <div className="relative" onClick={e => e.stopPropagation()}>
+                  <button
+                    onClick={() => setOpenMenu(openMenu === w.id ? null : w.id)}
+                    className="w-full h-9 rounded-xl border border-gray-200 text-sm text-gray-400 hover:border-gray-300 hover:text-gray-600 flex items-center justify-center transition-colors">
+                    <MoreHorizontal size={16} />
+                  </button>
+                  {openMenu === w.id && (
+                    <div className="absolute bottom-full left-0 right-0 mb-1 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-10">
+                      <button onClick={() => { openEdit(w); setOpenMenu(null) }}
+                        className="w-full px-4 py-2 text-sm text-left text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                        <Pencil size={13} /> 수정
+                      </button>
+                      <button onClick={() => handleDelete(w)}
+                        className="w-full px-4 py-2 text-sm text-left text-red-500 hover:bg-red-50 flex items-center gap-2">
+                        <Trash2 size={13} /> 삭제
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>

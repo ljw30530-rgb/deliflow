@@ -65,6 +65,11 @@ export const api = {
     list: () => request<any[]>('/waypoints'),
     create: (body: any) =>
       request<any>('/waypoints', { method: 'POST', body: JSON.stringify(body) }),
+    delete: (id: string) =>
+      fetch(`${BASE}/waypoints/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken() ?? ''}` },
+      }),
     uploadTemplate: () => fetch('/api/v1/waypoints/upload/template'),
     upload: (file: File, overwrite = false) => {
       const form = new FormData()
@@ -81,6 +86,11 @@ export const api = {
     list: () => request<any[]>('/vehicles'),
     create: (body: any) =>
       request<any>('/vehicles', { method: 'POST', body: JSON.stringify(body) }),
+    delete: (id: string) =>
+      fetch(`${BASE}/vehicles/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken() ?? ''}` },
+      }),
     upload: (file: File) => {
       const form = new FormData()
       form.append('file', file)
@@ -92,6 +102,11 @@ export const api = {
     list: () => request<any[]>('/drivers'),
     create: (body: any) =>
       request<any>('/drivers', { method: 'POST', body: JSON.stringify(body) }),
+    delete: (id: string) =>
+      fetch(`${BASE}/drivers/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken() ?? ''}` },
+      }),
     upload: (file: File) => {
       const form = new FormData()
       form.append('file', file)

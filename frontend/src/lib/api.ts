@@ -17,7 +17,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error(err.detail || '요청 실패')
+    const detail = err.detail
+    const msg = typeof detail === 'string'
+      ? detail
+      : detail?.message ?? JSON.stringify(detail) ?? '요청 실패'
+    throw new Error(msg)
   }
   const json = await res.json()
   return json.data

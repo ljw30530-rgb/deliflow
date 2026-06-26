@@ -43,8 +43,6 @@ async def send_messages(messages: list[SolapiMessage]) -> list[SendResult]:
     if not messages:
         return []
 
-    import os
-    print(f"[SOLAPI] settings.API_KEY len={len(settings.SOLAPI_API_KEY)}, os.environ len={len(os.environ.get('SOLAPI_API_KEY', ''))}")
     if not settings.SOLAPI_API_KEY or not settings.SOLAPI_API_SECRET:
         # API 키 미설정 시 dry-run (개발 환경)
         return [
@@ -67,7 +65,6 @@ async def send_messages(messages: list[SolapiMessage]) -> list[SendResult]:
             error_msg = f"네트워크 오류: {e}"
             return [SendResult(to=m.to, success=False, error=error_msg) for m in messages]
 
-    print(f"[SOLAPI] response keys: {list(data.keys())}, data: {str(data)[:500]}")
     return _parse_results(messages, data)
 
 
@@ -120,36 +117,39 @@ def _normalize_phone(phone: str) -> str:
 # ── 응답 파싱 ─────────────────────────────────────────────────────────────
 
 def _parse_results(messages: list[SolapiMessage], data: dict) -> list[SendResult]:
-    """Solapi 응답 → SendResult 리스트. 순서 보장 (messages 순서 기준)."""
-    result_list = data.get("resultList", [])
+    """Solapi send-many/detail 응답 → SendResult 리스트.
+    응답 구조: { groupInfo: { count: { registeredSuccess, registeredFailed } }, failedMessageList: [...] }
+    failedMessageList에 없는 메시지는 성공으로 간주.
+    """
+    failed_phones: set[str] = set()
+    failed_reasons: dict[str, str] = {}
+    for f in data.get("failedMessageList", []):
+        phone = _normalize_phone(f.get("to", ""))
+        failed_phones.add(phone)
+        failed_reasons[phone] = f.get("reason", "발송 실패")
+
+    group_info = data.get("groupInfo", {})
+    count = group_info.get("count", {})
+    registered_success = count.get("registeredSuccess", 0)
+
     results: list[SendResult] = []
-
-    for i, msg in enumerate(messages):
-        if i >= len(result_list):
-            results.append(SendResult(to=msg.to, success=False, error="응답 없음"))
-            continue
-
-        r = result_list[i]
-        status = r.get("status", "")
-        success = status in ("PENDING", "SENDING", "COMPLETE", "SENT")
-        channel = _detect_channel(r)
-
-        results.append(SendResult(
-            to=msg.to,
-            success=success,
-            channel=channel,
-            message_id=r.get("messageId"),
-            error=None if success else r.get("reason", status),
-        ))
+    for msg in messages:
+        phone = _normalize_phone(msg.to)
+        if phone in failed_phones:
+            results.append(SendResult(
+                to=msg.to,
+                success=False,
+                error=failed_reasons.get(phone, "발송 실패"),
+            ))
+        else:
+            results.append(SendResult(
+                to=msg.to,
+                success=registered_success > 0,
+                channel="sms",
+                message_id=group_info.get("_id"),
+            ))
 
     return results
-
-
-def _detect_channel(result: dict) -> str:
-    msg_type = result.get("type", "")
-    if msg_type in ("ATA", "CTA"):
-        return "kakao"
-    return "sms"
 
 
 # ── HMAC 인증 헤더 ────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 'use client'
-import { Package, Navigation } from 'lucide-react'
+import { Package, MapPin } from 'lucide-react'
 import type { DeliveryItem } from '@/types'
 
 // 서울 기준 좌표 → 맵 % 변환
@@ -27,18 +27,35 @@ const markerColor: Record<string, string> = {
 interface Props {
   deliveries: DeliveryItem[]
   activeId?: string
+  loading?: boolean
   onMarkerClick?: (id: string) => void
 }
 
-export default function MapView({ deliveries, activeId, onMarkerClick }: Props) {
+export default function MapView({ deliveries, activeId, loading, onMarkerClick }: Props) {
   const active = deliveries.find(d => d.id === activeId)
+  const isEmpty = !loading && deliveries.length === 0
 
   return (
     <div className="relative flex-1 map-grid overflow-hidden">
+      {/* 빈 상태 오버레이 */}
+      {isEmpty && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-sm z-10">
+          <div className="text-center">
+            <div className="w-16 h-16 rounded-2xl bg-white shadow-card flex items-center justify-center mx-auto mb-4">
+              <MapPin size={28} className="text-gray-300" />
+            </div>
+            <p className="text-[15px] font-bold text-gray-500 mb-1">배차를 생성하면</p>
+            <p className="text-[13px] text-gray-400">지도에 배송 경로가 표시됩니다</p>
+          </div>
+        </div>
+      )}
+
       {/* 지역 레이블 */}
-      <div className="absolute top-6 right-8 bg-white/90 backdrop-blur rounded-xl px-4 py-2 shadow-card text-sm font-semibold text-gray-600">
-        서울시 <span className="text-brand-500">배송 활성 지역</span>
-      </div>
+      {!isEmpty && (
+        <div className="absolute top-6 right-8 bg-white/90 backdrop-blur rounded-xl px-4 py-2 shadow-card text-sm font-semibold text-gray-600">
+          서울시 <span className="text-brand-500">배송 활성 지역</span>
+        </div>
+      )}
 
       {/* 배송지 마커 */}
       {deliveries.map(item => {

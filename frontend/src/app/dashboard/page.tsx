@@ -37,16 +37,6 @@ function transformPlanToDeliveries(plan: any): DeliveryItem[] {
   return items
 }
 
-// 데모용 mock 데이터 (API 연결 전 또는 데이터 없을 때 사용)
-const MOCK: DeliveryItem[] = [
-  { id: '1', orderNumber: 'DFL-8524', recipient: '김민수', address: '서울시 강남구 테헤란로 123', time: '14:23', distanceKm: 2.3, status: 'delivering', lat: 37.5172, lng: 127.0473, timeWindow: '15:30' },
-  { id: '2', orderNumber: 'DFL-8525', recipient: '이영희', address: '서울시 서초구 반포대로 58',  time: '14:15', distanceKm: 4.1, status: 'delivering', lat: 37.4979, lng: 127.0276 },
-  { id: '3', orderNumber: 'DFL-8526', recipient: '박철수', address: '서울시 송파구 올림픽로 300', time: '13:45', distanceKm: 6.8, status: 'delivering', lat: 37.5140, lng: 127.1000 },
-  { id: '4', orderNumber: 'DFL-8523', recipient: '최지영', address: '서울시 마포구 홍익로 10',   time: '13:10', distanceKm: 1.2, status: 'completed',  lat: 37.5563, lng: 126.9236 },
-  { id: '5', orderNumber: 'DFL-8522', recipient: '정대현', address: '서울시 용산구 이태원로 45', time: '12:55', distanceKm: 3.4, status: 'completed',  lat: 37.5340, lng: 126.9946 },
-  { id: '6', orderNumber: 'DFL-8521', recipient: '한소희', address: '서울시 성동구 왕십리로 22', time: '12:30', distanceKm: 0.0, status: 'waiting',   lat: 37.5326, lng: 127.0246 },
-]
-
 function calcStats(deliveries: DeliveryItem[]): DashboardStats {
   return {
     delivering: deliveries.filter(d => d.status === 'delivering').length,
@@ -73,13 +63,13 @@ export default function DashboardPage() {
       if (selected) {
         const detail = await api.dispatch.get(selected.id)
         const items = transformPlanToDeliveries(detail)
-        if (items.length > 0) {
-          setDeliveries(items)
-          setActiveId(items[0].id)
-        }
+        setDeliveries(items)
+        if (items.length > 0) setActiveId(items[0].id)
+      } else {
+        setDeliveries([])
       }
     } catch {
-      // API 연결 실패 시 mock 데이터 유지
+      setDeliveries([])
     } finally {
       setLoading(false)
     }
@@ -106,6 +96,7 @@ export default function DashboardPage() {
         stats={stats}
         deliveries={deliveries}
         activeId={activeId}
+        loading={loading}
         onCardClick={setActiveId}
         onAddClick={() => router.push('/dispatch')}
         onLogout={handleLogout}
@@ -113,6 +104,7 @@ export default function DashboardPage() {
       <MapView
         deliveries={deliveries}
         activeId={activeId}
+        loading={loading}
         onMarkerClick={setActiveId}
       />
     </div>

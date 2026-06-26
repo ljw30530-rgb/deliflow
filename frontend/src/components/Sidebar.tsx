@@ -8,12 +8,13 @@ interface Props {
   stats: DashboardStats
   deliveries: DeliveryItem[]
   activeId?: string
+  loading?: boolean
   onCardClick: (id: string) => void
   onAddClick: () => void
   onLogout: () => void
 }
 
-export default function Sidebar({ stats, deliveries, activeId, onCardClick, onAddClick, onLogout }: Props) {
+export default function Sidebar({ stats, deliveries, activeId, loading, onCardClick, onAddClick, onLogout }: Props) {
   return (
     <aside className="w-[320px] shrink-0 flex flex-col h-screen bg-white border-r border-gray-100">
       {/* 헤더 */}
@@ -65,10 +66,29 @@ export default function Sidebar({ stats, deliveries, activeId, onCardClick, onAd
 
       {/* 배송 목록 */}
       <div className="flex-1 overflow-y-auto scrollbar-hide px-6 pb-4 space-y-2.5">
-        {deliveries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
-            <Truck size={32} className="mb-2 opacity-30" />
-            <p className="text-sm">오늘의 배송이 없습니다</p>
+        {loading ? (
+          <>
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-gray-50 rounded-2xl p-4 animate-pulse">
+                <div className="h-3 bg-gray-200 rounded w-1/2 mb-2.5" />
+                <div className="h-3 bg-gray-100 rounded w-3/4 mb-2" />
+                <div className="h-3 bg-gray-100 rounded w-1/3" />
+              </div>
+            ))}
+          </>
+        ) : deliveries.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-52 text-center px-2">
+            <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center mb-3">
+              <Truck size={26} className="text-gray-300" />
+            </div>
+            <p className="text-[14px] font-bold text-gray-500 mb-1">오늘 배차가 없습니다</p>
+            <p className="text-[12px] text-gray-400 mb-4 leading-relaxed">배차를 생성하면<br />여기서 실시간으로 확인할 수 있어요</p>
+            <button
+              onClick={onAddClick}
+              className="flex items-center gap-1.5 h-9 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-[13px] font-bold transition-colors"
+            >
+              <Plus size={14} /> 배차 생성하기
+            </button>
           </div>
         ) : (
           deliveries.map(item => (

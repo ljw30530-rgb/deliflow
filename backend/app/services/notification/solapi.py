@@ -43,8 +43,14 @@ async def send_messages(messages: list[SolapiMessage]) -> list[SendResult]:
     if not messages:
         return []
 
+    # ── 임시 비활성화 (재활성화 시 아래 블록 제거) ──────────────────────────
+    return [
+        SendResult(to=m.to, success=True, channel="dry-run", message_id=f"dry-{i}")
+        for i, m in enumerate(messages)
+    ]
+    # ────────────────────────────────────────────────────────────────────────
+
     if not settings.SOLAPI_API_KEY or not settings.SOLAPI_API_SECRET:
-        # API 키 미설정 시 dry-run (개발 환경)
         return [
             SendResult(to=m.to, success=True, channel="dry-run", message_id=f"dry-{i}")
             for i, m in enumerate(messages)

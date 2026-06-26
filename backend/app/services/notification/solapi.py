@@ -43,7 +43,8 @@ async def send_messages(messages: list[SolapiMessage]) -> list[SendResult]:
     if not messages:
         return []
 
-    print(f"[SOLAPI] API_KEY set: {bool(settings.SOLAPI_API_KEY)}, SECRET set: {bool(settings.SOLAPI_API_SECRET)}, KEY_LEN: {len(settings.SOLAPI_API_KEY)}")
+    import os
+    print(f"[SOLAPI] settings.API_KEY len={len(settings.SOLAPI_API_KEY)}, os.environ len={len(os.environ.get('SOLAPI_API_KEY', ''))}")
     if not settings.SOLAPI_API_KEY or not settings.SOLAPI_API_SECRET:
         # API 키 미설정 시 dry-run (개발 환경)
         return [

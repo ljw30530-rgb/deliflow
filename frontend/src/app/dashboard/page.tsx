@@ -16,8 +16,8 @@ function transformPlanToDeliveries(plan: any): DeliveryItem[] {
         wp.status === 'completed' ? 'completed' :
         wp.status === 'failed'    ? 'completed' : 'delivering'
       items.push({
-        id:          wp.route_waypoint_id,
-        orderNumber: `DFL-${wp.route_waypoint_id.slice(-4).toUpperCase()}`,
+        id:          wp.waypoint_id,
+        orderNumber: `DFL-${wp.waypoint_id.toString().slice(-4).toUpperCase()}`,
         recipient:   wp.waypoint_name,
         address:     wp.address,
         time:        wp.estimated_arrival

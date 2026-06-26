@@ -67,6 +67,7 @@ async def send_messages(messages: list[SolapiMessage]) -> list[SendResult]:
             error_msg = f"네트워크 오류: {e}"
             return [SendResult(to=m.to, success=False, error=error_msg) for m in messages]
 
+    print(f"[SOLAPI] response keys: {list(data.keys())}, data: {str(data)[:500]}")
     return _parse_results(messages, data)
 
 

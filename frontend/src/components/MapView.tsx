@@ -124,7 +124,7 @@ export default function MapView({ deliveries, activeId, loading, onMarkerClick }
   return (
     <div className="relative flex-1 overflow-hidden">
       <Script
-        src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAP_KEY}`}
+        src="//dapi.kakao.com/v2/maps/sdk.js?appkey=4887915e57f77fcdde602ee3e1a5a156"
         strategy="afterInteractive"
         onLoad={initMap}
       />

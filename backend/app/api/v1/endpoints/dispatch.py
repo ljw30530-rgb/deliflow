@@ -169,6 +169,8 @@ def _serialize_plan(plan: DispatchPlan) -> DispatchPlanResponse:
                 waypoint_name=rw.waypoint.name,
                 address=rw.waypoint.address,
                 estimated_arrival=rw.estimated_arrival,
+                lat=float(rw.waypoint.lat) if rw.waypoint.lat is not None else None,
+                lng=float(rw.waypoint.lng) if rw.waypoint.lng is not None else None,
             )
             for rw in sorted(r.route_waypoints, key=lambda rw: rw.sequence)
         ]

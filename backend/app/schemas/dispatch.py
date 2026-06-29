@@ -17,6 +17,8 @@ class RouteWaypointSummary(BaseModel):
     waypoint_name: str
     address: str
     estimated_arrival: datetime | None
+    lat: float | None = None
+    lng: float | None = None
 
     model_config = {"from_attributes": True}
 

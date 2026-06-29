@@ -31,6 +31,8 @@ function transformPlanToDeliveries(plan: any): DeliveryItem[] {
           ? new Date(wp.estimated_arrival).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
           : undefined,
         driverName: route.driver_name,
+        lat: wp.lat != null ? Number(wp.lat) : undefined,
+        lng: wp.lng != null ? Number(wp.lng) : undefined,
       })
     }
   }

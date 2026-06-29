@@ -43,6 +43,7 @@ export default function MapView({ deliveries, activeId, loading, onMarkerClick }
 
   function initMap() {
     if (!mapRef.current || mapInstanceRef.current) return
+    if (!window.kakao?.maps) return
     window.kakao.maps.load(() => {
       if (mapInstanceRef.current) return
       mapInstanceRef.current = new window.kakao.maps.Map(mapRef.current, {
@@ -55,7 +56,7 @@ export default function MapView({ deliveries, activeId, loading, onMarkerClick }
 
   // 이미 SDK가 로드된 경우 (HMR 등)
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.kakao) initMap()
+    if (typeof window !== 'undefined' && window.kakao?.maps) initMap()
   }, [])
 
   // 마커·경로선 업데이트

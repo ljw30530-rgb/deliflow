@@ -42,21 +42,17 @@ export default function MapView({ deliveries, activeId, loading, onMarkerClick }
   }, [deliveries])
 
   function initMap() {
-    if (!mapRef.current || mapInstanceRef.current) return
-    if (!window.kakao?.maps) return
-    window.kakao.maps.load(() => {
-      if (mapInstanceRef.current) return
-      mapInstanceRef.current = new window.kakao.maps.Map(mapRef.current, {
-        center: new window.kakao.maps.LatLng(37.5326, 127.024),
-        level: 8,
-      })
-      setMapReady(true)
+    if (!mapRef.current || mapInstanceRef.current || !window.kakao?.maps) return
+    mapInstanceRef.current = new window.kakao.maps.Map(mapRef.current, {
+      center: new window.kakao.maps.LatLng(37.5326, 127.024),
+      level: 8,
     })
+    setMapReady(true)
   }
 
   // 이미 SDK가 로드된 경우 (HMR 등)
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.kakao?.maps) initMap()
+    if (window.kakao?.maps) initMap()
   }, [])
 
   // 마커·경로선 업데이트
@@ -128,7 +124,7 @@ export default function MapView({ deliveries, activeId, loading, onMarkerClick }
   return (
     <div className="relative flex-1 overflow-hidden">
       <Script
-        src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAP_KEY}&autoload=false`}
+        src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_MAP_KEY}`}
         strategy="afterInteractive"
         onLoad={initMap}
       />

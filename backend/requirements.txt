@@ -12,6 +12,10 @@ bcrypt==4.0.1
 python-multipart==0.0.12
 openpyxl==3.1.5
 httpx==0.27.2
+# ML 추론 (지연 위험도 모델) — 학습은 ml/requirements.txt 참고
+numpy==2.5.0
+scikit-learn==1.9.0
+joblib==1.5.3
 pytest==8.3.3
 pytest-asyncio==0.24.0
 black==24.10.0

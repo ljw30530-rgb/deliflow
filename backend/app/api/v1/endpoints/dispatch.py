@@ -24,7 +24,8 @@ from app.schemas.dispatch import (
 )
 from app.services import dispatch_runner
 from app.services.notification import sender as notification_sender
-from ml.predict.scorer import PlanFeatures, predict as predict_delay_risk
+from ml.predict.features import PlanFeatureInput
+from ml.predict.scorer import predict as predict_delay_risk
 
 router = APIRouter(prefix="/dispatch", tags=["dispatch"])
 
@@ -193,15 +194,29 @@ def _serialize_plan(plan: DispatchPlan) -> DispatchPlanResponse:
 
     total_dist = sum(r.estimated_distance_km or 0 for r in plan.routes)
     stops_per_route = [len(r.route_waypoints) for r in plan.routes]
-    has_refrigerated = any(
-        rw.waypoint.constraint and rw.waypoint.constraint.requires_refrigeration
-        for r in plan.routes for rw in r.route_waypoints
-    )
-    prediction = predict_delay_risk(PlanFeatures(
+    route_distances = [r.estimated_distance_km or 0.0 for r in plan.routes]
+    service_minutes: list[int] = []
+    refrigerated_flags: list[bool] = []
+    deadline_minutes: list[int | None] = []
+    for r in plan.routes:
+        for rw in r.route_waypoints:
+            wp = rw.waypoint
+            service_minutes.append(wp.service_time_minutes)
+            refrigerated_flags.append(
+                bool(wp.constraint and wp.constraint.requires_refrigeration)
+            )
+            deadline_minutes.append(
+                wp.time_window_end.hour * 60 + wp.time_window_end.minute
+                if wp.time_window_end else None
+            )
+
+    prediction = predict_delay_risk(PlanFeatureInput(
         strategy=plan.strategy,
-        total_distance_km=total_dist,
         stops_per_route=stops_per_route,
-        has_refrigerated=has_refrigerated,
+        route_distances_km=route_distances,
+        service_minutes=service_minutes,
+        refrigerated_flags=refrigerated_flags,
+        deadline_minutes=deadline_minutes,
     ))
 
     return DispatchPlanResponse(

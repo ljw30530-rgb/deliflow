@@ -1,8 +1,14 @@
+import sys
 import uuid
 from datetime import date
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
+
+_ROOT = Path(__file__).resolve().parents[5]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
 from app.core.deps import CurrentUser, DBDep
 from app.models.dispatch import DispatchPlan, PlanStatus, Route, RouteWaypoint
@@ -18,6 +24,7 @@ from app.schemas.dispatch import (
 )
 from app.services import dispatch_runner
 from app.services.notification import sender as notification_sender
+from ml.predict.scorer import PlanFeatures, predict as predict_delay_risk
 
 router = APIRouter(prefix="/dispatch", tags=["dispatch"])
 
@@ -184,14 +191,29 @@ def _serialize_plan(plan: DispatchPlan) -> DispatchPlanResponse:
             waypoints=waypoints,
         ))
 
+    total_dist = sum(r.estimated_distance_km or 0 for r in plan.routes)
+    stops_per_route = [len(r.route_waypoints) for r in plan.routes]
+    has_refrigerated = any(
+        rw.waypoint.constraint and rw.waypoint.constraint.requires_refrigeration
+        for r in plan.routes for rw in r.route_waypoints
+    )
+    prediction = predict_delay_risk(PlanFeatures(
+        strategy=plan.strategy,
+        total_distance_km=total_dist,
+        stops_per_route=stops_per_route,
+        has_refrigerated=has_refrigerated,
+    ))
+
     return DispatchPlanResponse(
         id=plan.id,
         dispatch_date=plan.dispatch_date,
         name=plan.name,
         strategy=plan.strategy,
         status=plan.status,
-        total_distance_km=None,
+        total_distance_km=total_dist or None,
         estimated_completion_minutes=plan.estimated_completion_minutes,
         routes=routes,
         created_at=plan.created_at,
+        delay_risk_score=prediction.delay_risk_score,
+        delay_risk_label=prediction.delay_risk_label,
     )

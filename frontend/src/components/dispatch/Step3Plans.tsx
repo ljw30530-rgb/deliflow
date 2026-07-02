@@ -9,6 +9,14 @@ interface Plan {
 }
 interface PlanDetail extends Plan {
   routes: { driver_name: string; vehicle_name: string; waypoints: any[] }[]
+  delay_risk_score: number | null
+  delay_risk_label: string | null
+}
+
+const RISK_META: Record<string, { color: string; bg: string; bar: string }> = {
+  '낮음': { color: 'text-emerald-600', bg: 'bg-emerald-50', bar: 'bg-emerald-400' },
+  '중간': { color: 'text-orange-500',  bg: 'bg-orange-50',  bar: 'bg-orange-400' },
+  '높음': { color: 'text-red-500',     bg: 'bg-red-50',     bar: 'bg-red-400'    },
 }
 
 const STRATEGY_META: Record<string, { icon: React.ReactNode; color: string; bg: string; desc: string }> = {
@@ -143,6 +151,23 @@ export default function Step3Plans({ date, waypointIds, vehicleIds, driverIds, o
                 <span className="text-xs text-gray-400">총 배송지 </span>
                 <span className="text-sm font-bold text-gray-700">{totalStops}건</span>
               </div>
+
+              {/* 지연 위험도 */}
+              {plan.delay_risk_label && (() => {
+                const risk = RISK_META[plan.delay_risk_label] ?? RISK_META['중간']
+                const pct = Math.round((plan.delay_risk_score ?? 0) * 100)
+                return (
+                  <div className={`rounded-xl px-3 py-2.5 mb-4 ${risk.bg}`}>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[10px] font-bold text-gray-500">지연 위험도</span>
+                      <span className={`text-[11px] font-black ${risk.color}`}>{plan.delay_risk_label} {pct}%</span>
+                    </div>
+                    <div className="h-1.5 bg-white/60 rounded-full overflow-hidden">
+                      <div className={`h-full ${risk.bar} rounded-full transition-all`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* 경로 요약 */}
               <div className="space-y-1.5 mb-5 flex-1">

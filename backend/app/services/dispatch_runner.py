@@ -189,7 +189,7 @@ async def load_plan_with_routes(
         select(DispatchPlan)
         .where(DispatchPlan.id == plan_id, DispatchPlan.company_id == company_id)
         .options(
-            selectinload(DispatchPlan.routes).selectinload(Route.route_waypoints).selectinload(RouteWaypoint.waypoint),
+            selectinload(DispatchPlan.routes).selectinload(Route.route_waypoints).selectinload(RouteWaypoint.waypoint).selectinload(Waypoint.constraint),
             selectinload(DispatchPlan.routes).selectinload(Route.driver),
             selectinload(DispatchPlan.routes).selectinload(Route.vehicle),
         )

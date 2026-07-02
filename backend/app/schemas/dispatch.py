@@ -45,6 +45,8 @@ class DispatchPlanResponse(BaseModel):
     estimated_completion_minutes: int | None
     routes: list[RouteSummary]
     created_at: datetime
+    delay_risk_score: float | None = None
+    delay_risk_label: str | None = None
 
     model_config = {"from_attributes": True}
 
